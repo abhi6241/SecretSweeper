@@ -1,0 +1,11 @@
+# Runtime dependencies
+# Pinned to the lower bound of each range declared in pyproject.toml.
+# For a reproducible install without Poetry:
+#   pip install -r requirements.txt
+#
+# For development (adds linting, type-checking, and test tools):
+#   pip install -r requirements-dev.txt
+
+typer[all]>=0.12,<1.0
+rich>=13.0,<14.0
+pathspec>=0.12,<1.0

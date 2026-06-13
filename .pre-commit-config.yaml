@@ -1,0 +1,54 @@
+repos:
+  # ── SecretSweeper ──────────────────────────────────────────────────────────
+  # Scans the repo for exposed secrets and high-entropy strings before every
+  # commit.  The hook exits 1 (blocking the commit) when any finding at HIGH
+  # severity or above is detected.
+  #
+  # Usage
+  # -----
+  #   pip install pre-commit          # or: pipx install pre-commit
+  #   pre-commit install              # wire into .git/hooks/pre-commit
+  #   pre-commit run secret-sweeper   # run manually on all files
+  #   pre-commit run --all-files      # run all hooks on all files
+  #
+  # Tuning
+  # ------
+  # Adjust `args` below to change the severity filter, entropy threshold,
+  # or output format without modifying this tool's source.
+  - repo: local
+    hooks:
+      - id: secret-sweeper
+        name: SecretSweeper — detect exposed secrets
+        language: system
+        # `poetry run` ensures the virtualenv is used when installed via Poetry.
+        # Replace with `secret-sweeper` if installed globally or via pipx.
+        entry: poetry run secret-sweeper
+        args:
+          - scan
+          - "."
+          - --fail-on-findings
+          - --format
+          - rich
+          - --severity
+          - HIGH
+          # Uncomment to tune entropy sensitivity:
+          # - --entropy-threshold
+          # - "4.5"
+          # - --min-token-length
+          # - "20"
+        pass_filenames: false
+        always_run: true
+
+  # ── Standard hygiene hooks ─────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key   # belt-and-suspenders alongside SecretSweeper
+      - id: no-commit-to-branch
+        args: [--branch, main, --branch, master]

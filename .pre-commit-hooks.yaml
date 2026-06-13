@@ -1,0 +1,41 @@
+- id: secret-sweeper
+  name: SecretSweeper — detect exposed secrets
+  language: python
+  entry: secret-sweeper
+  args:
+    - scan
+    - --fail-on-findings
+    - --format
+    - rich
+    - --severity
+    - HIGH
+  # Pass staged files one-by-one; pre-commit sets `pass_filenames: true`
+  # by default, but SecretSweeper's `scan` command accepts a single PATH
+  # argument, so we disable that and always scan the repo root instead.
+  # This ensures .gitignore filtering is evaluated from the correct root.
+  pass_filenames: false
+  types_or:
+    - python
+    - javascript
+    - typescript
+    - yaml
+    - json
+    - text
+    - bash
+    - shell
+    - toml
+    - ini
+    - env
+  exclude: |
+    (?x)^(
+      \.git/.*|
+      node_modules/.*|
+      .*\.lock$|
+      .*\.min\.js$|
+      .*\.map$
+    )$
+  description: >
+    Scans the working tree for exposed secrets (AWS keys, GitHub tokens,
+    Slack tokens, private key headers, generic API keys) and high-entropy
+    strings.  Blocks the commit if any finding at HIGH severity or above
+    is detected.  Install with: pre-commit install
